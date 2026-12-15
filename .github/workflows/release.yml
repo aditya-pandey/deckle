@@ -1,0 +1,23 @@
+# Pushing a tag such as v1.0 builds Deckle from source and publishes it as a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app and disk image
+        run: VERSION="${GITHUB_REF_NAME#v}" ./package.sh
+      - name: Draw the loose icon files
+        run: |
+          mkdir Deckle-Icons
+          .build/deckle build Deckle-Icons
+          ditto -c -k --keepParent Deckle-Icons Deckle-Icons.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Deckle.dmg Deckle-Icons.zip --title "Deckle ${GITHUB_REF_NAME#v}" --notes-file RELEASE_NOTES.md

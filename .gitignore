@@ -1,0 +1,8 @@
+.build/
+.DS_Store
+# Built files: download them from Releases, or run package.sh and "deckle build"
+Deckle.dmg
+Deckle-Icons.zip
+/deckle
+/Icons/
+/PNG/
